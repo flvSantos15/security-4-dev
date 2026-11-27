@@ -1,7 +1,13 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from webauthn import (
   generate_registration_options,
+  verify_registration_response,
   options_to_json
+)
+from webauthn.helpers.structs import (
+  AuthenticatorSelectionCriteria,
+  UserVerificationRequirement,
+
 )
 
 app = Flask(__name__)
@@ -26,7 +32,25 @@ def registration_options():
     rp_name='Dev Seguro',
     user_id=b'1',
     user_name='test@email.com.br',
-    challenge=b'some_random_callenge'
+    challenge=b'some_random_callenge',
+    authenticator_selection=AuthenticatorSelectionCriteria(
+      user_verification=UserVerificationRequirement.REQUIRED
+    )
   )
 
   return options_to_json(options)
+
+@app.route('/verify-registration', methods=['POST'])
+def verify_registration():
+  data = request.get_json()
+  try:
+    registration_verification = verify_registration_response(
+      credential=data,
+      expected_challennge=b'some_random_challenge',
+      expected_rp_id='localhost',
+      expected_origin='http://localhost:5000',
+      require_user_verification=True,
+    )
+    return { 'status': 'ok', 'message': 'Registration successfel' }
+  except Exception as e:
+    return { 'status': 'failed', 'message': str(e) }, 400

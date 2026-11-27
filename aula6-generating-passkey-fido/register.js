@@ -12,5 +12,13 @@ async function registrar() {
 
   const attResp = await startRegistration({ optionsJSON })
 
-
+  // console.log('attResp', attResp)
+  const verificationResp = await fetch('/verify-registration', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(attResp)
+  })
+  // console.log('verificationResp', verificationResp)
 }
