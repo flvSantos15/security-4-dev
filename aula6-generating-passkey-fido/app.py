@@ -7,8 +7,10 @@ from webauthn import (
 from webauthn.helpers.structs import (
   AuthenticatorSelectionCriteria,
   UserVerificationRequirement,
-
 )
+
+credential_id=b'algum_dado'
+credential_public_key=b'outro_dado'
 
 app = Flask(__name__)
 
