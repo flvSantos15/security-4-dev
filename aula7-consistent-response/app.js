@@ -1,0 +1,55 @@
+const express = require('express')
+const Database = require('better-sqlite3')
+
+const app = express()
+const db = new Database('database.sqlite')
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function getUser(email) {
+  return db.prepare('SELECT * FROM user WHERE email = ?').get(email)
+}
+
+function setUserToken(email) {
+  const token = '' + Math.random() * 1e17;
+  db.prepare('UPDATE user SET reset_token = ? WHERE email = ?').run(token, email)
+  return token;
+}
+
+async function sendEmail(email, token, host) {
+  const url = `http://${host}/new_password/${token}`
+  console.log(`Para cadastrar uma nova senha, clique no link: ${url}\n`)
+  const delay = 500 * Math.random() * 500
+  await sleep(delay)
+  return true
+}
+
+app.get('/reset_password/:email', async (req, res) => {
+  const start = Date.now()
+  const { email } = req.params
+  const user = getUser(email)
+  if (user) {
+    const token = setUserToken(email)
+    await sendMail(email, token, req.headers['host'])
+  }
+  const elapsed = Date.now() - start
+
+  if (elapsed < 1500) {
+    await sleep(1500 - elapsed)
+  }
+  res.status(200).send('Password reset email sent')
+})
+
+const PORT = 8000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`)
+})
+
+
+// O processo de troca de senha nao deve permitir o user enumarate
+// imagine que um site teve os usuarios com email vazada.
+// Se o atacante sabe que o email existe no meu banco, ele ja tem parte do acesso.
+// Nesse caso eu sempre digo queo link de troca de senha foi enviado, existindo ou nao no banco.
+// Preciso que o metodo de troca vai levar um tempo consistente
