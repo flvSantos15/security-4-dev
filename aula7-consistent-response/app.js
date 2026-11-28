@@ -55,3 +55,15 @@ app.listen(PORT, () => {
 // Se o atacante sabe que o email existe no meu banco, ele ja tem parte do acesso.
 // Nesse caso eu sempre digo queo link de troca de senha foi enviado, existindo ou nao no banco.
 // Preciso que o metodo de troca vai levar um tempo consistente
+
+
+// Tela de troca de senha
+// Implemente rate limit por IP
+// O usuario deve confirmar a senha digitando duas vezes.
+// Garanta que as politicas de forca de senha sejam consistentes com o processo de cadastro
+// Se o usuario tem MFA ativado, peca o MFA antes de trocar a senha.
+
+// Ao trocar a senha
+// Envie ao usuario um aviso por email de que a senha foi trocada (nao envie a senha)
+// Invalide todas as sessoes ativvas ao trocar a senha
+// Envie o usuario para a tela de login, nao o autentique automaticamente.
