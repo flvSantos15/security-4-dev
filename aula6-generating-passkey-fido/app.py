@@ -2,6 +2,8 @@ from flask import Flask, render_template, request
 from webauthn import (
   generate_registration_options,
   verify_registration_response,
+  generate_authentication_options,
+  verify_authentication_response,
   options_to_json
 )
 from webauthn.helpers.structs import (
@@ -21,11 +23,6 @@ def home():
 @app.route('/register')
 def register():
   return render_template('register.html')
-
-@app.route('/login')
-def login():
-  return render_template('login.html')
-
 
 @app.route('/generate-registration-options')
 def registration_options():
@@ -56,3 +53,34 @@ def verify_registration():
     return { 'status': 'ok', 'message': 'Registration successfel' }
   except Exception as e:
     return { 'status': 'failed', 'message': str(e) }, 400
+
+
+@app.route('/login')
+def login():
+  return render_template('login.html')
+
+@app.route('/generate-authentication-options')
+def authentication_options():
+  options = generate_authentication_options(
+    rp_id='localhost',
+    challenge=b'some_other_challenge',
+  )
+
+  return options_to_json(options)
+
+@app.route('/verify-authentication')
+def verify_authentication():
+  data = request.get_json()
+  try:
+    verify_authentication_response(
+      credential=data,
+      expected_challenge=b'some_other_challenge',
+      expected_rp_id='localhost',
+      expected_origin='http://localhost:5000',
+      credential_public_key=credential_public_key,
+      credential_current_sign_count=0
+    )
+    return {'status': 'ok', 'message': 'Authentication successful'}
+  except Exception as e:
+    return {'status': 'failed', 'message': str(e)}, 400
+  

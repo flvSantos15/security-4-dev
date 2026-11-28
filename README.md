@@ -2,7 +2,7 @@
 
 [Português](README.md) · [English](README.en.md)
 
-Portfólio de estudos com exemplos em Python e JavaScript sobre autenticação. O repositório reúne dois exercícios do curso **Segurança para Devs**, com foco em preparar uma conta para usar códigos temporários e em entender o fluxo de cadastro de passkeys entre navegador e servidor.
+Portfólio de estudos com exemplos em Python e JavaScript sobre autenticação. O repositório reúne dois exercícios do curso **Segurança para Devs**, com foco em preparar uma conta para usar códigos temporários e em entender os fluxos de cadastro e autenticação com passkeys entre navegador e servidor.
 
 O curso parte de um problema prático: vulnerabilidades podem comprometer dados, usuários e operações mesmo quando o software atende aos requisitos funcionais. A formação aborda autenticação, autorização, prevenção de ataques, proteção de dados sensíveis, gestão de segredos, análise de superfície de ataque, modelagem de ameaças e segurança em infraestrutura. Os exemplos abaixo mostram o recorte de autenticação disponível neste repositório.
 
@@ -11,9 +11,9 @@ O curso parte de um problema prático: vulnerabilidades podem comprometer dados,
 | Exercício | O que o código demonstra | Onde revisar |
 | --- | --- | --- |
 | **Aula 5 · Configuração de TOTP** | Uso de PyOTP para montar uma URI de configuração de senha de uso único baseada em tempo (TOTP) e de Segno para exibi-la como QR code no terminal. | [Script Python](aula5-python-implementing-otp/otp.py) · [Dependências](aula5-python-implementing-otp/requirements.txt) |
-| **Aula 6 · Cadastro de passkeys com WebAuthn** | Estrutura de um fluxo em que o Flask gera as opções de cadastro, o JavaScript aciona o autenticador via SimpleWebAuthn e envia a resposta ao servidor. O código prevê verificações de origem, identificador da aplicação (RP ID), desafio e verificação do usuário. | [Servidor Flask](aula6-generating-passkey-fido/app.py) · [Código do navegador](aula6-generating-passkey-fido/register.js) |
+| **Aula 6 · Cadastro e autenticação com passkeys** | O Flask gera opções para os dois fluxos. No navegador, o SimpleWebAuthn aciona o autenticador e envia a resposta ao servidor. O cadastro prevê a verificação do usuário, e a autenticação usa a chave pública da credencial como entrada para verificar a assinatura. | [Servidor Flask](aula6-generating-passkey-fido/app.py) · [Cadastro](aula6-generating-passkey-fido/register.js) · [Login](aula6-generating-passkey-fido/login.js) |
 
-Para quem atua na busca ou avaliação de talentos, esses exemplos servem de ponto de partida para uma conversa sobre integração entre frontend e backend, uso de bibliotecas de autenticação e decisões de segurança. Dois bons pontos para explorar são como proteger o segredo compartilhado no TOTP e como vincular um desafio WebAuthn a uma tentativa de cadastro.
+Para quem atua na busca ou avaliação de talentos, esses exemplos servem de ponto de partida para uma conversa sobre integração entre frontend e backend, uso de bibliotecas de autenticação e decisões de segurança. Dois pontos para explorar são como proteger o segredo compartilhado no TOTP e como guardar a chave pública no cadastro para verificar a assinatura em um login posterior.
 
 ## Como executar o exemplo de TOTP
 
@@ -31,4 +31,6 @@ O script exibe no terminal um QR code para adicionar a conta de exemplo a um apl
 
 ## Estado do exemplo de passkeys
 
-O cadastro de passkeys está em desenvolvimento. O código versionado ainda precisa dos templates HTML, de correções na integração entre cliente e servidor e de um desafio gerado por tentativa. O armazenamento da credencial e o fluxo de login com a passkey também estão pendentes. A aula pode ser revisada pelo código-fonte enquanto a demonstração de ponta a ponta estiver incompleta.
+O exercício já inclui rotas Flask e scripts para cadastro e login. O cadastro solicita a criação de uma credencial. No login, o autenticador usa uma credencial existente para assinar uma resposta a um desafio, e o servidor tenta verificá-la com a chave pública correspondente.
+
+A execução de ponta a ponta ainda depende dos templates HTML, da correção do nome do parâmetro do desafio na verificação do cadastro e do alinhamento do método HTTP entre o script de login e a rota de verificação. O exemplo usa desafios fixos e uma chave pública de demonstração. Ainda faltam desafios gerados por tentativa, persistência da credencial e do contador de assinaturas e criação da sessão após a autenticação.

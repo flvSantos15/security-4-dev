@@ -1,4 +1,4 @@
-const { browserSupportsWebAuthn, startRegistration } = SimpleWebAuthnBroswer;
+const { browserSupportsWebAuthn, startRegistration } = SimpleWebAuthnBrowser;
 
 const btn = document.querySelector('button')
 
