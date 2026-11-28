@@ -1,5 +1,6 @@
 const express = require('express')
 const Database = require('better-sqlite3')
+const crypto = require('crypto')
 
 const app = express()
 const db = new Database('database.sqlite')
@@ -13,8 +14,9 @@ function getUser(email) {
 }
 
 function setUserToken(email) {
-  const token = '' + Math.random() * 1e17;
-  db.prepare('UPDATE user SET reset_token = ? WHERE email = ?').run(token, email)
+  const token = crypto.randomBytes(32).toString('base64url');
+  const time = Date.now()
+  db.prepare('UPDATE user SET reset_token = ?, reset_time = ? WHERE email = ?').run(token, time, email)
   return token;
 }
 
@@ -32,7 +34,7 @@ app.get('/reset_password/:email', async (req, res) => {
   const user = getUser(email)
   if (user) {
     const token = setUserToken(email)
-    await sendMail(email, token, req.headers['host'])
+    await sendMail(email, token, '127.0.0.1:8000')
   }
   const elapsed = Date.now() - start
 
